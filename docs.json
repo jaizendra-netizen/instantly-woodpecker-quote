@@ -1,0 +1,10 @@
+{
+  "name": "instantly-woodpecker-quote",
+  "description": "Ruby CLI: cheapest Instantly plan beside Woodpecker's email plan plus API, LinkedIn and agency add-ons, from the published rules on the OneGTMLab comparison page.",
+  "sidebar": [
+    {
+      "title": "Overview",
+      "href": "/"
+    }
+  ]
+}
