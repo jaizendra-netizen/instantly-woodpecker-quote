@@ -1,0 +1,29 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "optparse"
+require "json"
+require_relative "../lib/instantly_woodpecker_quote"
+
+o = { contacts: 0, api: false, webhooks: false, linkedin: 0, clients: 0, billing: :annual, months: 1, import: 0 }
+OptionParser.new do |op|
+  op.banner = "usage: instantly-woodpecker-quote --emails N [--contacts N] [--api] [--webhooks] [--linkedin N] [--clients N] [--import N] [--billing annual|monthly] [--months N] [--json]"
+  op.on("--emails N", Integer, "emails you send a month") { |v| o[:emails] = v }
+  op.on("--contacts N", Integer, "uploaded contacts you keep (Instantly plans cap these)") { |v| o[:contacts] = v }
+  op.on("--api", "you need the API") { o[:api] = true }
+  op.on("--webhooks", "you need webhooks") { o[:webhooks] = true }
+  op.on("--linkedin N", Integer, "LinkedIn accounts to run (Woodpecker add-on, a month each)") { |v| o[:linkedin] = v }
+  op.on("--clients N", Integer, "agency clients (Woodpecker Agency Panel, a month each)") { |v| o[:clients] = v }
+  op.on("--import N", Integer, "leads you will load by API") { |v| o[:import] = v }
+  op.on("--billing B", %w[annual monthly]) { |v| o[:billing] = v.to_sym }
+  op.on("--months N", Integer, "months to total on monthly billing, default 1") { |v| o[:months] = v }
+  op.on("--json") { o[:json] = true }
+end.parse!
+
+abort "need --emails N" unless o[:emails]
+begin
+  q = InstantlyWoodpeckerQuote.quote(InstantlyWoodpeckerQuote::Need.new(**o.slice(:emails, :contacts, :api, :webhooks, :linkedin, :clients, :billing, :months, :import)))
+rescue ArgumentError => e
+  abort "error: #{e.message}"
+end
+puts o[:json] ? JSON.pretty_generate(q) : InstantlyWoodpeckerQuote.render(q)
